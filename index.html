@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Born Coded — Kalkulator Personality Combo</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#FAF8F5;--card:#FFFFFF;--border:#E8E6E1;--border-strong:#C8C5BE;
+    --text:#2C2B28;--muted:#7A7870;--purple:#534AB7;--purple-light:#EEEDFE;
+    --coral:#E8604C;--sage:#82A67D;--gold:#BA7517;--teal:#0F6E56;
+    --pemimpin:#E94560;--penyembuh:#4ECDC4;--kreator:#F7DC6F;--penjaga:#82C341;
+    --radius:10px;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0}
+  .hero{background:var(--text);color:#FAF8F5;padding:48px 24px 40px;text-align:center}
+  .hero h1{font-size:clamp(28px,6vw,48px);font-weight:700;letter-spacing:-0.02em;margin-bottom:8px}
+  .hero h1 span{color:var(--coral)}
+  .hero p{font-size:16px;color:rgba(250,248,245,0.65);margin-top:8px}
+  .accent-bar{height:4px;background:linear-gradient(90deg,var(--coral),var(--purple),var(--teal),var(--gold))}
+  .wrap{max-width:680px;margin:0 auto;padding:32px 20px 80px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px}
+  .step-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+  input[type=date],input[type=time],input[type=text]{
+    width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);
+    font-size:15px;background:#fff;color:var(--text);outline:none;transition:border-color .15s
+  }
+  input:focus{border-color:var(--purple)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .city-wrap{position:relative}
+  .city-drop{position:absolute;top:44px;left:0;right:0;background:#fff;border:1px solid var(--border-strong);border-radius:var(--radius);z-index:20;max-height:220px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .city-item{padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s}
+  .city-item:hover{background:var(--purple-light)}
+  .city-item:last-child{border-bottom:none}
+  .hidden{display:none}
+  .info-box{background:#FFF8EE;border:1px solid #F0C060;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:#7A5800;margin-top:10px;line-height:1.6}
+  .info-box a{color:var(--purple)}
+  .quiz-q{font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+  .quiz-q span{color:var(--purple);font-weight:600}
+  .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .opt{background:#F8F7F5;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:pointer;transition:all .15s}
+  .opt:hover{border-color:var(--purple)}
+  .opt.sel{border:2px solid var(--purple);background:var(--purple-light)}
+  .opt-letter{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+  .opt-text{font-size:12px;color:var(--muted);line-height:1.4}
+  .mbti-result{background:#F8F7FF;border:1px solid #C8C4F0;border-radius:var(--radius);padding:16px;margin-top:14px}
+  .mbti-type{font-size:32px;font-weight:700;color:var(--purple);margin-bottom:10px}
+  .dim-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .dim-l{font-size:14px;font-weight:600;width:18px}
+  .dim-track{flex:1;height:5px;background:#E8E6E1;border-radius:3px;overflow:hidden}
+  .dim-fill{height:5px;border-radius:3px;transition:width .4s}
+  .dim-r{font-size:11px;color:var(--muted);width:60px;text-align:right}
+  .cta{width:100%;padding:14px;border-radius:var(--radius);background:var(--purple);color:#fff;border:none;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:opacity .15s;letter-spacing:-.01em}
+  .cta:hover{opacity:.88}
+  .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-top:16px}
+  .r-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center}
+  .r-icon{font-size:24px;margin-bottom:4px}
+  .r-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+  .r-val{font-size:14px;font-weight:600;color:var(--text)}
+  .r-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .trio-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .trio-cell{padding:14px 10px;text-align:center}
+  .trio-cell:nth-child(2){border-left:1px solid var(--border);border-right:1px solid var(--border)}
+  .trio-tag{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+  .trio-val{font-size:15px;font-weight:600}
+  .trio-desc{font-size:11px;color:var(--muted);margin-top:3px}
+  .combo-card{border-radius:14px;padding:24px;margin-top:16px;border:2px solid}
+  .combo-title{font-size:16px;font-weight:700;margin-bottom:16px}
+  .combo-section{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(0,0,0,.08)}
+  .combo-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .combo-section-tag{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:5px;opacity:.7}
+  .combo-section-text{font-size:13px;line-height:1.7;opacity:.9}
+  .dl-btn{width:100%;padding:14px;border-radius:var(--radius);background:#1D9E75;color:#fff;border:none;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px;transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .dl-btn:hover{opacity:.88}
+  .note-box{background:var(--purple-light);border:1px solid #C8C4F0;border-radius:var(--radius);padding:12px 16px;font-size:12px;color:#3C3489;margin-top:12px;line-height:1.7}
+  footer{text-align:center;padding:32px 24px;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+  footer strong{color:var(--text)}
+  canvas{display:none}
+  @media(max-width:480px){.two{grid-template-columns:1fr}.opt-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Born <span>Coded</span></h1>
+  <p>Kalkulator Personality Combo — MBTI × Zodiac × Shio × Weton</p>
+</div>
+<div class="accent-bar"></div>
+
+<div class="wrap">
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="step-label">Langkah 1 — Data lahir lo</div>
+    <div class="two">
+      <div><label>Tanggal lahir</label><input type="date" id="dob"/></div>
+      <div><label>Jam lahir <span style="color:var(--muted);font-size:11px">(opsional)</span></label><input type="time" id="tob"/></div>
+    </div>
+    <div><label>Kota lahir <span style="color:var(--muted);font-size:11px">(opsional — untuk Moon & Rising)</span></label>
+      <div class="city-wrap">
+        <input type="text" id="city-input" placeholder="Ketik nama kota..." oninput="filterCities()" autocomplete="off"/>
+        <div class="city-drop hidden" id="city-drop"></div>
+      </div>
+    </div>
+    <div class="info-box">Moon & Rising dihitung pakai estimasi astronomis. Untuk chart natal lengkap: <a href="https://astro.com" target="_blank">astro.com</a> (gratis).</div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="step-label">Langkah 2 — Mini MBTI quiz (8 pertanyaan)</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Pilih yang paling lo banget. Konfirmasi akurat di <a href="https://16personalities.com" target="_blank" style="color:var(--purple)">16personalities.com</a> ↗</p>
+    <div id="quiz-container"></div>
+    <div id="mbti-result" class="mbti-result hidden">
+      <div class="step-label" style="margin-bottom:8px">Estimasi MBTI lo</div>
+      <div class="mbti-type" id="mbti-type"></div>
+      <div id="mbti-dims"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px">Ini estimasi dari 8 pertanyaan — bukan hasil resmi. Konfirmasi di 16personalities.com.</p>
+    </div>
+  </div>
+
+  <button class="cta" onclick="calculate()">✦ Lihat Ramuan Lo</button>
+
+  <!-- RESULTS -->
+  <div id="results" class="hidden" style="margin-top:8px">
+    <div class="card" style="margin-top:16px">
+      <div class="step-label">Hasil combo lo</div>
+      <div class="result-grid" id="result-grid"></div>
+      <div id="trio-section" class="hidden" style="margin-top:4px">
+        <div class="step-label" style="margin-top:16px">Trio zodiac lo</div>
+        <div class="trio-grid">
+          <div class="trio-cell"><div class="trio-tag">SUN</div><div class="trio-val" id="ts" style="color:var(--gold)"></div><div class="trio-desc">Ego & identitas</div></div>
+          <div class="trio-cell"><div class="trio-tag">MOON</div><div class="trio-val" id="tm" style="color:var(--purple)"></div><div class="trio-desc">Emosi tersembunyi</div></div>
+          <div class="trio-cell"><div class="trio-tag">RISING</div><div class="trio-val" id="tr" style="color:var(--teal)"></div><div class="trio-desc" id="tr-sub"></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="combo-out"></div>
+    <button class="dl-btn hidden" id="dl-btn" onclick="downloadCard()">⬇ Download Kartu Identitas Combo Lo</button>
+    <div class="note-box">
+      <strong>Langkah selanjutnya:</strong> Screenshot atau download kartu di atas, lalu baca analisis lengkap di e-book <strong>Born Coded</strong> untuk tau apa artinya kombinasi lo — karir, cinta, kesehatan, dan jalan hidup lo.
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Born Coded</strong> — Baca Diri Lo dari Bintang, Leluhur & Energi Lahirmu<br/>
+  <span style="margin-top:6px;display:block">#BornCoded #PersonalityCombo #MBTIxWeton #CosmicGenZ</span>
+</footer>
+
+<canvas id="id-canvas"></canvas>
+
+<script>
+const cities=[
+  {n:'Jakarta',lat:-6.2088,lng:106.8456,tz:7},{n:'Surabaya',lat:-7.2575,lng:112.7521,tz:7},{n:'Bandung',lat:-6.9175,lng:107.6191,tz:7},{n:'Medan',lat:3.5952,lng:98.6722,tz:7},{n:'Semarang',lat:-6.9932,lng:110.4203,tz:7},{n:'Makassar',lat:-5.1477,lng:119.4327,tz:8},{n:'Yogyakarta',lat:-7.7972,lng:110.3688,tz:7},{n:'Palembang',lat:-2.9761,lng:104.7754,tz:7},{n:'Denpasar',lat:-8.6705,lng:115.2126,tz:8},{n:'Manado',lat:1.4748,lng:124.8421,tz:8},{n:'Balikpapan',lat:-1.2675,lng:116.8289,tz:8},{n:'Pontianak',lat:-0.0263,lng:109.3425,tz:7},{n:'Jayapura',lat:-2.5337,lng:140.7181,tz:9},{n:'Kupang',lat:-10.1772,lng:123.607,tz:8},{n:'Pekanbaru',lat:0.5071,lng:101.4478,tz:7},{n:'Banjarmasin',lat:-3.3186,lng:114.5944,tz:8},{n:'Samarinda',lat:-0.5022,lng:117.1536,tz:8},{n:'Mataram',lat:-8.5833,lng:116.1167,tz:8},{n:'Ambon',lat:-3.6954,lng:128.1814,tz:9},{n:'Padang',lat:-0.9492,lng:100.3543,tz:7},{n:'Ciamis',lat:-7.3275,lng:108.3524,tz:7},{n:'Bogor',lat:-6.5971,lng:106.806,tz:7},{n:'Bekasi',lat:-6.2383,lng:106.9756,tz:7},{n:'Depok',lat:-6.4025,lng:106.7942,tz:7},{n:'Tangerang',lat:-6.1783,lng:106.6319,tz:7},{n:'Cirebon',lat:-6.7063,lng:108.5572,tz:7},{n:'Tasikmalaya',lat:-7.3274,lng:108.2207,tz:7},{n:'Garut',lat:-7.2167,lng:107.9,tz:7},{n:'Sukabumi',lat:-6.9167,lng:106.9167,tz:7},{n:'Cianjur',lat:-6.8203,lng:107.1386,tz:7},{n:'Solo',lat:-7.5755,lng:110.8243,tz:7},{n:'Malang',lat:-7.9797,lng:112.6304,tz:7},{n:'Kediri',lat:-7.8167,lng:112.0167,tz:7},{n:'Blitar',lat:-8.0953,lng:112.1608,tz:7},{n:'Madiun',lat:-7.6298,lng:111.5239,tz:7},{n:'Jember',lat:-8.1845,lng:113.6681,tz:7},{n:'Banyuwangi',lat:-8.2192,lng:114.3691,tz:7},{n:'Mojokerto',lat:-7.4706,lng:112.4344,tz:7},{n:'Magelang',lat:-7.4797,lng:110.2177,tz:7},{n:'Pekalongan',lat:-6.8886,lng:109.6753,tz:7},{n:'Tegal',lat:-6.8797,lng:109.1256,tz:7},{n:'Cilacap',lat:-7.7167,lng:109.0167,tz:7},{n:'Singaraja',lat:-8.1119,lng:115.0883,tz:8},{n:'Gianyar',lat:-8.5319,lng:115.3317,tz:8},{n:'Banda Aceh',lat:5.5577,lng:95.3222,tz:7},{n:'Lhokseumawe',lat:5.1801,lng:97.1502,tz:7},{n:'Sibolga',lat:1.7427,lng:98.7792,tz:7},{n:'Pematang Siantar',lat:2.9595,lng:99.0687,tz:7},{n:'Batam',lat:1.1301,lng:104.0529,tz:7},{n:'Jambi',lat:-1.6101,lng:103.6131,tz:7},{n:'Bengkulu',lat:-3.7928,lng:102.2608,tz:7},{n:'Bandar Lampung',lat:-5.45,lng:105.2667,tz:7},{n:'Serang',lat:-6.11,lng:106.15,tz:7},{n:'Palangka Raya',lat:-2.2136,lng:113.9108,tz:7},{n:'Tarakan',lat:3.3008,lng:117.6333,tz:8},{n:'Bontang',lat:0.1333,lng:117.5,tz:8},{n:'Palu',lat:-0.9003,lng:119.8779,tz:8},{n:'Kendari',lat:-3.9985,lng:122.5127,tz:8},{n:'Gorontalo',lat:0.5435,lng:123.0568,tz:8},{n:'Ternate',lat:0.7833,lng:127.3667,tz:9},{n:'Sorong',lat:-0.8833,lng:131.25,tz:9},{n:'Manokwari',lat:-0.8615,lng:134.0622,tz:9},{n:'Merauke',lat:-8.4767,lng:140.4017,tz:9},{n:'Timika',lat:-4.5272,lng:136.8876,tz:9},{n:'Bima',lat:-8.4661,lng:118.7258,tz:8},{n:'Ende',lat:-8.8406,lng:121.6622,tz:8},{n:'Labuan Bajo',lat:-8.4953,lng:119.8853,tz:8},{n:'Singapore',lat:1.3521,lng:103.8198,tz:8},{n:'Kuala Lumpur',lat:3.139,lng:101.6869,tz:8},{n:'Tokyo',lat:35.6762,lng:139.6503,tz:9},{n:'Sydney',lat:-33.8688,lng:151.2093,tz:10},{n:'London',lat:51.5074,lng:-0.1278,tz:0},{n:'Amsterdam',lat:52.3676,lng:4.9041,tz:1},{n:'Dubai',lat:25.2048,lng:55.2708,tz:4},{n:'New York',lat:40.7128,lng:-74.006,tz:-5},{n:'Melbourne',lat:-37.8136,lng:144.9631,tz:10},{n:'Riyadh',lat:24.7136,lng:46.6753,tz:3}
+];
+let selCity=null,lastResult=null;
+function filterCities(){
+  const v=document.getElementById('city-input').value.toLowerCase().trim();
+  const drop=document.getElementById('city-drop');
+  if(v.length<2){drop.classList.add('hidden');return;}
+  const f=cities.filter(c=>c.n.toLowerCase().includes(v));
+  if(!f.length){drop.classList.add('hidden');return;}
+  drop.innerHTML=f.slice(0,8).map(c=>`<div class="city-item" onclick="pickCity('${c.n}')">${c.n}</div>`).join('');
+  drop.classList.remove('hidden');
+}
+function pickCity(name){
+  selCity=cities.find(c=>c.n===name);
+  if(selCity){document.getElementById('city-input').value=name;}
+  document.getElementById('city-drop').classList.add('hidden');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.city-wrap'))document.getElementById('city-drop').classList.add('hidden');});
+
+const qs=[
+  {dim:'EI',q:'Habis seharian hang out, lo ngerasa...',a:[{t:'Charged — makin semangat!',v:'E'},{t:'Drained — butuh me time',v:'I'}]},
+  {dim:'EI',q:'Di situasi baru, lo biasanya...',a:[{t:'Langsung nyapa dan ngobrol',v:'E'},{t:'Observasi dulu baru bergabung',v:'I'}]},
+  {dim:'SN',q:'Dikasih tugas baru, lo prefer...',a:[{t:'Instruksi jelas step-by-step',v:'S'},{t:'Gambaran besar, detail figuring out sendiri',v:'N'}]},
+  {dim:'SN',q:'Lo lebih tertarik sama...',a:[{t:'Fakta konkret & pengalaman nyata',v:'S'},{t:'Teori, pola & kemungkinan',v:'N'}]},
+  {dim:'TF',q:'Temen minta feedback soal ide yang kurang bagus. Lo...',a:[{t:'Kasih kritik langsung ke pointnya',v:'T'},{t:'Cari cara yang nggak bikin patah semangat',v:'F'}]},
+  {dim:'TF',q:'Waktu ambil keputusan besar, yang dominan...',a:[{t:'Logika dan analisis',v:'T'},{t:'Perasaan dan dampak ke orang lain',v:'F'}]},
+  {dim:'JP',q:'Soal rencana, lo tipe yang...',a:[{t:'Bikin itinerary detail dari jauh hari',v:'J'},{t:'Berangkat dulu, urusan nanti',v:'P'}]},
+  {dim:'JP',q:'Deadline tiba-tiba maju...',a:[{t:'Oke, gue udah siap dari awal',v:'J'},{t:'Justru makin fokus — kerja terbaik under pressure',v:'P'}]},
+];
+const ans={};
+function buildQuiz(){
+  const c=document.getElementById('quiz-container');
+  qs.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.innerHTML=`<div class="quiz-q"><span>Q${i+1}/8</span> ${q.q}</div><div class="opt-grid">${q.a.map((a,ai)=>`<div class="opt" id="q${i}a${ai}" onclick="pick(${i},${ai},'${a.v}')"><div class="opt-letter">${ai===0?'A':'B'}</div><div class="opt-text">${a.t}</div></div>`).join('')}</div>`;
+    c.appendChild(d);
+  });
+}
+function pick(qi,ai,v){
+  ans[qi]=v;[0,1].forEach(x=>{const e=document.getElementById(`q${qi}a${x}`);if(e)e.classList.toggle('sel',x===ai);});
+  if(Object.keys(ans).length>=8)showMBTI();
+}
+function showMBTI(){
+  const ct={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};Object.values(ans).forEach(v=>ct[v]++);
+  const t=(ct.E>=ct.I?'E':'I')+(ct.S>=ct.N?'S':'N')+(ct.T>=ct.F?'T':'F')+(ct.J>=ct.P?'J':'P');
+  document.getElementById('mbti-type').textContent=t;
+  const dims=[['E','I'],['S','N'],['T','F'],['J','P']],cols=['#7F77DD','#1D9E75','#D85A30','#BA7517'];
+  document.getElementById('mbti-dims').innerHTML=dims.map((d,i)=>{
+    const tot=ct[d[0]]+ct[d[1]],pct=tot?Math.round(ct[d[0]]/tot*100):50;
+    return`<div class="dim-row"><div class="dim-l" style="color:${cols[i]}">${d[0]}</div><div class="dim-track"><div class="dim-fill" style="width:${pct}%;background:${cols[i]}"></div></div><div class="dim-r" style="color:${cols[i]}">${d[1]}</div></div>`;
+  }).join('');
+  document.getElementById('mbti-result').classList.remove('hidden');
+}
+
+function getZodiac(m,d){const s=[{n:'Capricorn',e:'♑'},{n:'Aquarius',e:'♒'},{n:'Pisces',e:'♓'},{n:'Aries',e:'♈'},{n:'Taurus',e:'♉'},{n:'Gemini',e:'♊'},{n:'Cancer',e:'♋'},{n:'Leo',e:'♌'},{n:'Virgo',e:'♍'},{n:'Libra',e:'♎'},{n:'Scorpio',e:'♏'},{n:'Sagittarius',e:'♐'}];const c=[[1,19],[2,18],[3,20],[4,19],[5,20],[6,20],[7,22],[8,22],[9,22],[10,22],[11,21],[12,21]];for(let i=0;i<c.length;i++){if(m<c[i][0]||(m===c[i][0]&&d<=c[i][1]))return s[i];}return s[0];}
+function getShio(y,m,d){const a=['Tikus','Kerbau','Macan','Kelinci','Naga','Ular','Kuda','Kambing','Monyet','Ayam','Anjing','Babi'],em=['🐭','🐂','🐯','🐰','🐲','🐍','🐴','🐑','🐒','🐓','🐕','🐖'];const il={1960:[1,28],1961:[2,15],1962:[2,5],1963:[1,25],1964:[2,13],1965:[2,2],1966:[1,21],1967:[2,9],1968:[1,30],1969:[2,17],1970:[2,6],1971:[1,27],1972:[2,15],1973:[2,3],1974:[1,23],1975:[2,11],1976:[1,31],1977:[2,18],1978:[2,7],1979:[1,28],1980:[2,16],1981:[2,5],1982:[1,25],1983:[2,13],1984:[2,2],1985:[2,20],1986:[2,9],1987:[1,29],1988:[2,17],1989:[2,6],1990:[1,27],1991:[2,15],1992:[2,4],1993:[1,23],1994:[2,10],1995:[1,31],1996:[2,19],1997:[2,7],1998:[1,28],1999:[2,16],2000:[2,5],2001:[1,24],2002:[2,12],2003:[2,1],2004:[1,22],2005:[2,9],2006:[1,29],2007:[2,18],2008:[2,7],2009:[1,26],2010:[2,14],2011:[2,3],2012:[1,23],2013:[2,10],2014:[1,31],2015:[2,19],2016:[2,8],2017:[1,28],2018:[2,16],2019:[2,5],2020:[1,25],2021:[2,12],2022:[2,1],2023:[1,22],2024:[2,10],2025:[1,29]};let ay=y;const ref=il[y];if(ref&&(m<ref[0]||(m===ref[0]&&d<ref[1])))ay--;const idx=((ay-1900)%12+12)%12;return{name:a[idx],emoji:em[idx]};}
+const hN={0:5,1:4,2:3,3:7,4:8,5:6,6:9},hNm={0:'Minggu',1:'Senin',2:'Selasa',3:'Rabu',4:'Kamis',5:'Jumat',6:'Sabtu'},pL=['Legi','Pahing','Pon','Wage','Kliwon'],pV={Legi:5,Pahing:9,Pon:7,Wage:4,Kliwon:8};
+function getPasaran(y,m,d){const ref=new Date(1900,0,1),t=new Date(y,m-1,d),diff=Math.round((t-ref)/86400000);return pL[((diff+1)%5+5)%5];}
+function getWeton(y,m,d){const dt=new Date(y,m-1,d),hari=hNm[dt.getDay()],pasaran=getPasaran(y,m,d),neptu=hN[dt.getDay()]+pV[pasaran];return{hari,pasaran,neptu,display:`${hari} ${pasaran}`};}
+function dateToJD(y,m,d,h,mn,tz){const utcH=h-tz,A=Math.floor((14-m)/12),Y=y+4800-A,M=m+12*A-3;const jdn=d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045;return jdn+(utcH-12)/24+mn/1440;}
+function getMoon(jd){const s=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],T=(jd-2451545)/36525;let Mm=(134.9633964+477198.8675055*T)*Math.PI/180,D=(297.8501921+445267.1114034*T)*Math.PI/180,M2=(357.5291092+35999.0502909*T)*Math.PI/180,Om=(125.0445479-1934.1362608*T)*Math.PI/180,L=218.3164477+481267.88123421*T;let lon=L+6.288774*Math.sin(Mm)+1.274027*Math.sin(2*D-Mm)+0.658314*Math.sin(2*D)+0.213618*Math.sin(2*Mm)-0.185116*Math.sin(M2)-0.114332*Math.sin(2*Om);lon=((lon%360)+360)%360;return s[Math.floor(lon/30)];}
+function getRising(jd,lat,lng){const s=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],T=(jd-2451545)/36525;let GMST=((280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T)%360+360)%360;const LMST=((GMST+lng)%360+360)%360,eps=(23.4393-0.013*T)*Math.PI/180,latR=lat*Math.PI/180,LMSTR=LMST*Math.PI/180;let asc=Math.atan2(Math.cos(LMSTR),-(Math.sin(LMSTR)*Math.cos(eps)+Math.tan(latR)*Math.sin(eps)));asc=((asc*180/Math.PI)%360+360)%360;return s[Math.floor(asc/30)];}
+
+const archMap={ENTJ:'Si Pemimpin',INTJ:'Si Pemimpin',ESTJ:'Si Penjaga',ISTJ:'Si Penjaga',ENFJ:'Si Penyembuh',INFJ:'Si Penyembuh',ISFJ:'Si Penjaga',ESFJ:'Si Penjaga',ENFP:'Si Kreator',INFP:'Si Penyembuh',ENTP:'Si Kreator',INTP:'Si Kreator',ESTP:'Si Pemimpin',ISTP:'Si Kreator',ESFP:'Si Kreator',ISFP:'Si Penyembuh'};
+const archStyle={'Si Pemimpin':{bg:'#1a1a2e',accent:'#E94560',border:'#E94560'},'Si Penyembuh':{bg:'#0d2137',accent:'#4ECDC4',border:'#4ECDC4'},'Si Kreator':{bg:'#2d1b69',accent:'#F7DC6F',border:'#F7DC6F'},'Si Penjaga':{bg:'#1a2e1a',accent:'#82C341',border:'#82C341'}};
+const moonT={Aries:'impulsif dan passionate secara emosional',Taurus:'butuh stability sebagai fondasi emosional',Gemini:'emotional world yang complex dan penuh nuansa',Cancer:'sangat intuitif soal perasaan orang lain',Leo:'butuh diakui untuk ngerasa emotionally secure',Virgo:'proses emosi lewat analisis — cenderung overthinking',Libra:'sangat sensitif sama disharmoni di sekitar lo',Scorpio:'feel everything intensely, sangat selective soal trust',Sagittarius:'butuh freedom secara emosional',Capricorn:'tend to suppress emosi dan prefer hal praktis',Aquarius:'process perasaan lewat logika dulu',Pisces:'empati yang sangat dalam dan porous terhadap emosi orang lain'};
+const shioT={Tikus:'cerdas dan adaptif dalam relasi sosial',Kerbau:'dependable dan all-in kalau udah commit',Macan:'bold dan protective — presence lo kerasa masuk ruangan',Kelinci:'taktis dan damai, pilih battle dengan bijak',Naga:'karisma natural yang sulit diabaikan',Ular:'intuitif dan misterius, lebih dalam dari yang keliatan',Kuda:'energik dan butuh freedom',Kambing:'kreatif dan empathetic',Monyet:'versatile dan quick-witted',Ayam:'perfeksionis dengan standar tinggi',Anjing:'loyal — nggak bisa diam kalau lihat yang nggak fair',Babi:'genuine dan generous tanpa hidden agenda'};
+const sunT={Aries:'energi pioneer yang selalu selangkah lebih depan',Taurus:'grounded dan committed',Gemini:'adaptif dan komunikatif',Cancer:'intuitif dan protective',Leo:'natural performer dengan loyal inner circle',Virgo:'detail-oriented dan service-minded',Libra:'diplomatik dengan charm natural',Scorpio:'intensitas tersendiri — all in atau nggak sama sekali',Sagittarius:'freedom sebagai oksigen',Capricorn:'ambisius dan understated',Aquarius:'satu langkah di depan zamannya',Pisces:'imaginatif dan empatik'};
+const wetonI={Kliwon:'Kliwon punya energi spiritual tertinggi dalam tradisi Jawa — presence lo kerasa sebelum lo ngomong apa-apa.',Legi:'Energi Legi itu bright dan approachable — charisma natural yang mengalir tanpa usaha.',Pahing:'Pahing membawa pendirian yang kuat dan integritas yang solid.',Pon:'Pon dihubungkan dengan ketelitian dan keputusan yang matang.',Wage:'Wage membawa kepekaan dan intuisi — lo sering ngerasa sesuatu sebelum bisa dijelaskin.'};
+const archD={
+  'Si Pemimpin':{core:'Lo yang build things — bukan cuma mimpi tentangnya.',karir:'Butuh otonomi nyata. Bagus di environment yang kasih lo ruang set direction. Watch out: jangan overconfident dalam keputusan besar.',cinta:'Impressive sebagai partner tapi kadang nge-treat hubungan seperti project. Orang bukan project. Partner terbaik lo adalah yang punya dunia sendiri dan bisa push back tanpa drama.',health:'Bagus dalam performa fisik kalau ada target, buruk dalam rest. Chronic stress yang dinormalize adalah risiko terbesar.'},
+  'Si Penyembuh':{core:'Lo yang orang-orang datangi bukan waktu semua oke, tapi waktu semuanya nggak oke.',karir:'Terbaik ketika pekerjaan punya makna yang bisa dirasain langsung. Lo cenderung undercharge untuk value lo — belajar hargai care lo sendiri.',cinta:'All-in sebagai partner — tapi bisa lupa nge-love diri sendiri. Belajar minta apa yang lo butuhkan, bukan cuma kasih apa yang orang lain butuhkan.',health:'Sering neglect self-care karena terlalu sibuk sama orang lain. Boundary adalah kosakata harian yang lo butuhkan.'},
+  'Si Kreator':{core:'Lo hidup di perbatasan antara apa yang ada dan apa yang bisa ada.',karir:'Butuh freedom untuk experiment. Worst di environment rigid. Build money system yang nggak butuh willpower harian karena income lo mungkin nggak selalu predictable.',cinta:'Exciting di awal, kadang frustrating di tengah. Konsistensi bukan musuh kreativitas. Trust dibangun dari hal-hal yang boring dan consistent.',health:'Neglect fisik bukan karena malas tapi karena absorbed. Anxiety dari terlalu banyak open loops adalah risiko utama — coba brain dump rutin.'},
+  'Si Penjaga':{core:'Lo tulang punggung dari sistem yang berfungsi — dan jarang dapat credit yang sesuai untuk itu.',karir:'Paling bagus di environment dengan struktur jelas. Belajar advocate untuk diri sendiri — lo sering undercompensated karena assume hasil kerja lo yang akan ngomong sendiri.',cinta:'Partner paling stable. Lo yang ingat anniversary, yang ada waktu sakit. Tapi struggle untuk express kebutuhan emosional sendiri — partner perlu check in aktif.',health:'Bagus maintain routine tapi routine-nya terlalu work-focused. Risiko: resentment accumulated dari terlalu banyak kasih tanpa minta.'}
+};
+
+function buildCombo(arch,sun,moon,rising,shio,weton,mbti){
+  const ad=archD[arch],np=weton.neptu>=13?'tinggi (energi kuat, tanggung jawab besar)':weton.neptu>=9?'sedang (keseimbangan authority dan approachability)':'rendah (sering underestimated — dan itu bisa jadi leverage)';
+  const risingTxt=rising?` Rising ${rising}`:'';
+  const st=archStyle[arch]||archStyle['Si Penjaga'];
+  return`<div class="combo-card" style="background:${st.bg};color:#FAF8F5;border-color:${st.border}">
+    <div class="combo-title" style="color:${st.accent}">${arch} — ${mbti||'?'} × ${sun.n}${risingTxt} × Moon ${moon} × ${shio.name} × ${weton.display}</div>
+    <div class="combo-section"><div class="combo-section-tag" style="color:${st.accent}">Siapa lo sebenarnya</div><div class="combo-section-text">${ad.core} Sun ${sun.n} kasih lo karakter yang ${sunT[sun.n]}. Moon ${moon} berarti lo ${moonT[moon]}. Shio ${shio.name}: lo ${shioT[shio.name]}${rising?`. Rising ${rising} adalah versi lo yang orang lihat pertama`:''}.</div></div>
+    <div class="combo-section"><div class="combo-section-tag" style="color:${st.accent}">Karir & uang</div><div class="combo-section-text">${ad.karir}</div></div>
+    <div class="combo-section"><div class="combo-section-tag" style="color:${st.accent}">Percintaan & hubungan</div><div class="combo-section-text">${ad.cinta} Dengan Moon ${moon}, sisi emosional lo adalah yang partner lo perlu paling pahami.</div></div>
+    <div class="combo-section"><div class="combo-section-tag" style="color:${st.accent}">Kesehatan & self-care</div><div class="combo-section-text">${ad.health}</div></div>
+    <div class="combo-section"><div class="combo-section-tag" style="color:${st.accent}">Weton — ${weton.display} (neptu ${weton.neptu})</div><div class="combo-section-text">${wetonI[weton.pasaran]} Neptu lo ${np}.</div></div>
+  </div>`;
+}
+
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+
+function drawCard(ctx,r,W,H){
+  const st=archStyle[r.arch]||archStyle['Si Penjaga'];
+  ctx.fillStyle=st.bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle=st.accent;ctx.fillRect(0,0,W,5);
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='500 13px system-ui,sans-serif';ctx.textAlign='left';
+  ctx.fillText('BORN CODED — Kartu Identitas Combo',40,38);
+  ctx.fillStyle=st.accent;ctx.font='bold 40px system-ui,sans-serif';
+  ctx.fillText(r.arch.toUpperCase(),40,92);
+  if(r.mbti){
+    ctx.fillStyle='rgba(255,255,255,0.12)';roundRect(ctx,40,106,88,32,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font='bold 17px system-ui,sans-serif';
+    ctx.fillText(r.mbti,54,128);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(40,155);ctx.lineTo(W-40,155);ctx.stroke();
+  const cols=[{x:40,lbl:'ZODIAC',lines:[`\u2600 ${r.sun.n}`,`\ud83c\udf19 ${r.moon}`,r.rising?`\u2191 ${r.rising}`:'']},{x:Math.floor(W*0.38),lbl:'SHIO',lines:[r.shio.emoji+' '+r.shio.name,'','']},{x:Math.floor(W*0.62),lbl:'WETON',lines:[r.weton.display,`Neptu ${r.weton.neptu}`,'']}];
+  cols.forEach(c=>{
+    ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='500 11px system-ui,sans-serif';ctx.textAlign='left';
+    ctx.fillText(c.lbl,c.x,178);
+    ctx.fillStyle='rgba(255,255,255,0.88)';ctx.font='500 14px system-ui,sans-serif';
+    c.lines.filter(Boolean).forEach((l,i)=>ctx.fillText(l,c.x,200+i*22));
+  });
+  ctx.fillStyle='rgba(255,255,255,0.06)';ctx.fillRect(0,H-46,W,46);
+  ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';
+  ctx.fillText('born-coded.com  •  Temukan analisis lengkap di e-book Born Coded',40,H-18);
+  const now=new Date();ctx.textAlign='right';
+  ctx.fillText(`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`,W-40,H-18);
+}
+
+function downloadCard(){
+  if(!lastResult)return;
+  const W=800,H=400,canvas=document.getElementById('id-canvas');
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  drawCard(ctx,lastResult,W,H);
+  const a=document.createElement('a');a.download='born-coded-combo.png';a.href=canvas.toDataURL('image/png',1.0);a.click();
+}
+
+function calculate(){
+  const dob=document.getElementById('dob').value;
+  if(!dob){alert('Masukin tanggal lahir lo dulu ya!');return;}
+  const [y,m,d]=dob.split('-').map(Number);
+  const tobV=document.getElementById('tob').value,hasTime=tobV!=='';
+  const [h,mn]=hasTime?tobV.split(':').map(Number):[12,0];
+  const tz=selCity?selCity.tz:7,lat=selCity?selCity.lat:-6.2,lng=selCity?selCity.lng:106.8;
+  const zodiac=getZodiac(m,d),shio=getShio(y,m,d),weton=getWeton(y,m,d);
+  const mbtiType=document.getElementById('mbti-type').textContent.trim();
+  const jd=dateToJD(y,m,d,h,mn,tz),moonSign=getMoon(jd);
+  const risingSign=hasTime&&selCity?getRising(jd,lat,lng):null;
+  const arch=archMap[mbtiType]||null;
+  lastResult={arch,sun:zodiac,moon:moonSign,rising:risingSign,shio,weton,mbti:mbtiType};
+
+  document.getElementById('ts').textContent=`${zodiac.e} ${zodiac.n}`;
+  document.getElementById('tm').textContent=`🌙 ${moonSign}`;
+  document.getElementById('tr').textContent=risingSign?`↑ ${risingSign}`:'—';
+  document.getElementById('tr-sub').textContent=risingSign?'Kesan pertama':'Butuh jam & kota';
+  document.getElementById('trio-section').classList.remove('hidden');
+
+  const grid=document.getElementById('result-grid');
+  grid.innerHTML=`
+    <div class="r-card"><div class="r-icon">${zodiac.e}</div><div class="r-label">Sun</div><div class="r-val">${zodiac.n}</div></div>
+    <div class="r-card"><div class="r-icon">🌙</div><div class="r-label">Moon</div><div class="r-val">${moonSign}</div><div class="r-sub">${hasTime?'':'estimasi'}</div></div>
+    ${risingSign?`<div class="r-card"><div class="r-icon">↑</div><div class="r-label">Rising</div><div class="r-val">${risingSign}</div></div>`:''}
+    <div class="r-card"><div class="r-icon">${shio.emoji}</div><div class="r-label">Shio</div><div class="r-val">${shio.name}</div></div>
+    <div class="r-card"><div class="r-icon">📅</div><div class="r-label">Weton</div><div class="r-val" style="font-size:12px">${weton.display}</div><div class="r-sub">Neptu ${weton.neptu}</div></div>
+    ${mbtiType?`<div class="r-card"><div class="r-icon">🧠</div><div class="r-label">MBTI</div><div class="r-val">${mbtiType}</div></div>`:''}
+  `;
+
+  if(arch){
+    document.getElementById('combo-out').innerHTML=buildCombo(arch,zodiac,moonSign,risingSign,shio,weton,mbtiType);
+    document.getElementById('dl-btn').classList.remove('hidden');
+  }
+  document.getElementById('results').classList.remove('hidden');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+buildQuiz();
+</script>
+</body>
+</html>
